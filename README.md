@@ -39,6 +39,8 @@ También se incluye la [rúbrica de evaluación](docs/Rubrica.pdf).
 
 Docente: Angel Rueda Angeles
 
+Universidad Nacional Autónoma de México (UNAM), Facultad de Estudios Superiores Cuautitlán, Campo 4
+
 ## Tecnologías
 
 HTML, CSS, JavaScript y Canvas 2D, sin bibliotecas externas.
