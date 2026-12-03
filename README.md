@@ -31,6 +31,14 @@ Descarga el repositorio (**Code → Download ZIP**) y abre `index.html` en el na
 
 También se incluye la [rúbrica de evaluación](docs/Rubrica.pdf).
 
+## Equipo
+
+- Daniel Altamirano Ríos
+- Leonardo Torres Rodríguez
+- Julio Cesar De La Cruz Villanueva
+
+Docente: Angel Rueda Angeles
+
 ## Tecnologías
 
 HTML, CSS, JavaScript y Canvas 2D, sin bibliotecas externas.
