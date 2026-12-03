@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WebApp · Electricidad y Magnetismo</title>
+<style>
+:root{color-scheme:light;--bg:#f7f8fa;--sf:#fff;--tx:#1a1d24;--mu:#5b6270;--bd:#d9dde5;--ac:#2563eb;--a2:#ea580c;--ok:#15803d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12151b;--sf:#1b1f28;--tx:#e8eaf0;--mu:#9aa3b2;--bd:#2d3340;--ac:#60a5fa;--a2:#fb923c;--ok:#4ade80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12151b;--sf:#1b1f28;--tx:#e8eaf0;--mu:#9aa3b2;--bd:#2d3340;--ac:#60a5fa;--a2:#fb923c;--ok:#4ade80}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:16px;background:var(--sf);border-bottom:1px solid var(--bd)}
+h1{font-size:1.25rem;margin:0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:.95rem;margin:14px 0 6px}
+header p{margin:2px 0 0;color:var(--mu);font-size:.85rem}
+nav{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+nav button{flex:none;padding:8px 12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:980px;margin:0 auto;padding:12px}
+section{display:none}section.on{display:block}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+label{display:block;font-size:.8rem;color:var(--mu)}
+input,select{width:100%;padding:7px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+button.b{margin-top:8px;padding:8px 14px;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer;font:inherit}
+.out{margin-top:8px;padding:8px;border-radius:8px;background:var(--bg);border:1px dashed var(--bd);min-height:36px}
+.err{color:#dc2626}canvas{width:100%;max-width:100%;border:1px solid var(--bd);border-radius:8px;background:var(--bg);display:block}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border-bottom:1px solid var(--bd);padding:5px 8px;text-align:left;white-space:nowrap}
+.eq{font-family:ui-monospace,Menlo,monospace;background:var(--bg);padding:2px 6px;border-radius:4px}
+.card>h3:first-child{margin-top:0}ul{margin:4px 0;padding-left:20px}small{color:var(--mu)}
+</style></head><body>
+<header><h1>⚡ WebApp de Electricidad y Magnetismo</h1><p>Ingeniería Industrial · Corriente, resistividad y propiedades magnéticas de la materia</p></header>
+<nav role="tablist" id="nav"></nav>
+<main>
+
+<section id="m0"><div class="card"><h2>Bienvenida</h2>
+<p>Esta aplicación sigue el orden pedagógico del proyecto: <b>Módulo 1</b> corriente eléctrica, <b>Módulo 2</b> resistividad y conductividad, <b>Módulo 3</b> imanes y materiales magnéticos, y un módulo de <b>integración</b> que conecta los tres en un electroimán de toroide.</p>
+<p>Cada módulo incluye teoría resumida, calculadoras con validación de datos, simulaciones y gráficos interactivos.</p></div></section>
+
+<section id="m1">
+<div class="card"><h2>1 · Corriente eléctrica</h2>
+<ul><li>Intensidad: <span class="eq">I = dQ/dt</span>, 1 A = 1 C/s. Flujo de carga neto por una sección del conductor.</li>
+<li>Corriente convencional: sentido de las cargas positivas (de + a −). Los electrones se mueven en sentido opuesto.</li>
+<li>Densidad de corriente: <span class="eq">J = I/A = n·q·v<sub>d</sub></span>. Velocidad de deriva ≈ 10⁻⁴ m/s, mientras el campo E se propaga cerca de 10⁸ m/s.</li>
+<li>Ley de Ohm: <span class="eq">V = IR</span> (materiales óhmicos, R constante). Potencia: <span class="eq">P = IV = I²R = V²/R</span>. Energía: <span class="eq">W = Pt</span>.</li></ul></div>
+<div class="card"><h3>Simulador de flujo de electrones</h3>
+<canvas id="c1" width="800" height="170"></canvas>
+<div class="grid"><div><label>Corriente I (A): <span id="i1v">2</span></label><input id="i1" type="range" min="0" max="10" step=".5" value="2"></div>
+<div><label>Visualización</label><select id="sv"><option value="both">Electrones y corriente convencional</option><option value="e">Solo electrones</option><option value="c">Solo corriente convencional</option></select></div>
+<div><label>Polaridad</label><select id="pol"><option value="1">Fuente + a la derecha</option><option value="-1">Fuente + a la izquierda</option></select></div></div>
+<small>Los electrones (−) avanzan hacia el potencial alto; las flechas naranjas indican el sentido convencional.</small></div>
+<div class="card"><h3>Calculadora de Ley de Ohm (deja un campo vacío)</h3>
+<div class="grid"><div><label>V (V)</label><input id="ov" type="number"></div><div><label>I (A)</label><input id="oi" type="number"></div><div><label>R (Ω)</label><input id="or" type="number"></div></div>
+<button class="b" onclick="ohm()">Calcular</button><div class="out" id="oo"></div></div>
+<div class="card"><h3>Calculadora de potencia y energía</h3>
+<div class="grid"><div><label>V (V)</label><input id="pv" type="number" value="120"></div><div><label>I (A)</label><input id="pi" type="number" value="5"></div><div><label>Tiempo (h)</label><input id="pt" type="number" value="3"></div><div><label>Tarifa ($/kWh)</label><input id="pc" type="number" value="1.2"></div></div>
+<button class="b" onclick="pow()">Calcular</button><div class="out" id="po"></div></div>
+<div class="card"><h3>Velocidad de deriva</h3>
+<div class="grid"><div><label>I (A)</label><input id="di" type="number" value="10"></div><div><label>n (m⁻³)</label><input id="dn" type="number" value="8.49e28"></div><div><label>Diámetro (mm)</label><input id="dd" type="number" value="2"></div></div>
+<button class="b" onclick="drift()">Calcular</button><div class="out" id="do"></div></div>
+<div class="card"><h3>Óhmico vs. no óhmico</h3><canvas id="c1b" width="800" height="260"></canvas>
+<small>Línea: resistor óhmico (R = 10 Ω). Curva: filamento de tungsteno, cuya R crece con la temperatura por calentamiento Joule (de ahí el pico de corriente al encender).</small></div>
+<div class="card"><h3>Ejercicio interactivo</h3><div id="ex" class="out"></div>
+<label>Tu respuesta</label><input id="exa" type="number" step="any"><button class="b" onclick="chk()">Verificar</button> <button class="b" onclick="newEx()">Otro ejercicio</button><div class="out" id="exo"></div></div>
+</section>
+
+<section id="m2">
+<div class="card"><h2>2 · Resistividad y conductividad</h2>
+<ul><li><span class="eq">R = ρL/A</span>: R crece con la longitud y baja con el área. ρ (Ω·m) es propiedad del material.</li>
+<li>Microscópica: <span class="eq">ρ = E/J</span>, <span class="eq">σ = 1/ρ</span> (S/m), <span class="eq">J = σE</span>.</li>
+<li>Temperatura: <span class="eq">ρ(T) = ρ₀[1 + α(T − T₀)]</span>, con T₀ = 20 °C. Metales α &gt; 0; semiconductores α &lt; 0.</li>
+<li>Clasificación: conductores (≈10⁻⁸ Ω·m), semiconductores (intermedios), aislantes (10⁹ a 10¹⁵ Ω·m).</li></ul></div>
+<div class="card"><h3>Calculadora de resistencia con temperatura</h3>
+<div class="grid"><div><label>Material</label><select id="mat"></select></div><div><label>Longitud L (m)</label><input id="L" type="number" value="100"></div><div><label>Diámetro (mm)</label><input id="D" type="number" value="1"></div><div><label>Temperatura (°C)</label><input id="T" type="number" value="20"></div></div>
+<button class="b" onclick="res()">Calcular</button><div class="out" id="ro"></div>
+<canvas id="c2" width="800" height="260" style="margin-top:8px"></canvas>
+<small>Gráfica de R/R₂₀ vs. temperatura: material elegido, Nicrom (α casi nulo) y silicio (α negativo).</small></div>
+<div class="card"><h3>Base de datos y comparador de materiales (a 20 °C, misma L y A)</h3><div class="tw"><table id="tb"></table></div></div>
+</section>
+
+<section id="m3">
+<div class="card"><h2>3 · Imanes y propiedades magnéticas</h2>
+<ul><li>Imán: genera campo B; polos N y S inseparables. Tipos: naturales (magnetita), artificiales permanentes (AlNiCo, ferritas, NdFeB), temporales y electroimanes.</li>
+<li><span class="eq">B = μ₀(H + M)</span>, <span class="eq">M = χₘH</span>, <span class="eq">μᵣ = 1 + χₘ</span>, <span class="eq">B = μH</span>.</li>
+<li>Toroide: <span class="eq">B = μ₀μᵣNI/(2πr)</span>. Histéresis: pérdida <span class="eq">P = f·V·W<sub>h</sub></span> (W<sub>h</sub> = área del ciclo).</li></ul></div>
+<div class="card"><h3>Simulador de líneas de campo</h3>
+<div class="grid"><div><label>Configuración</label><select id="fc"><option value="bar">Barra</option><option value="u">Herradura</option><option value="tor">Toroide</option></select></div><div><label>Densidad de líneas: <span id="ndv">8</span></label><input id="nd" type="range" min="3" max="14" value="8"></div></div>
+<canvas id="c3" width="800" height="300"></canvas></div>
+<div class="card"><h3>Campo en un toroide</h3>
+<div class="grid"><div><label>N espiras</label><input id="tn" type="number" value="500"></div><div><label>I (A)</label><input id="ti" type="number" value="2"></div><div><label>r (cm)</label><input id="tr" type="number" value="9"></div><div><label>μᵣ del núcleo</label><input id="tm" type="number" value="1"></div></div>
+<button class="b" onclick="tor()">Calcular</button><div class="out" id="to"></div><canvas id="c3b" width="800" height="220" style="margin-top:8px"></canvas><small>B(r) entre r₁ = 8 cm y r₂ = 10 cm; fuera del núcleo el campo es nulo.</small></div>
+<div class="card"><h3>Susceptibilidad: M, μᵣ y B</h3>
+<div class="grid"><div><label>χₘ</label><input id="xc" type="number" value="2.2e-5"></div><div><label>H (A/m)</label><input id="xh" type="number" value="100000"></div></div>
+<button class="b" onclick="sus()">Calcular</button><div class="out" id="xo"></div></div>
+<div class="card"><h3>Comparador de materiales magnéticos</h3><div class="tw"><table id="mg"></table></div></div>
+<div class="card"><h3>Visualizador de ciclo de histéresis</h3>
+<div class="grid"><div><label>Saturación Bs (T): <span id="bsv">1.5</span></label><input id="bs" type="range" min=".5" max="2" step=".05" value="1.5"></div>
+<div><label>Remanencia Br (T): <span id="brv">0.8</span></label><input id="br" type="range" min=".1" max="1.4" step=".05" value=".8"></div>
+<div><label>Coercitividad Hc (A/m): <span id="hcv">200</span></label><input id="hc" type="range" min="5" max="20000" step="5" value="200"></div>
+<div><label>f (Hz)</label><input id="hf" type="number" value="60"></div><div><label>Volumen (m³)</label><input id="hv" type="number" value=".01"></div></div>
+<canvas id="c3c" width="800" height="300" style="margin-top:8px"></canvas><div class="out" id="ho"></div></div>
+<div class="card"><h3>Biblioteca de aplicaciones industriales</h3><div class="grid" id="ap"></div></div>
+</section>
+
+<section id="m4"><div class="card"><h2>Integración: electroimán toroidal</h2>
+<p>Una bobina de alambre (Módulo 2) alimentada por una fuente (Módulo 1) crea el campo de un toroide con núcleo (Módulo 3).</p>
+<div class="grid"><div><label>Material del alambre</label><select id="im"></select></div><div><label>Diámetro (mm)</label><input id="id" type="number" value="1"></div><div><label>N espiras</label><input id="iN" type="number" value="500"></div><div><label>Longitud por espira (cm)</label><input id="il" type="number" value="12"></div><div><label>Fuente V (V)</label><input id="iv" type="number" value="12"></div><div><label>Radio medio r (cm)</label><input id="ir" type="number" value="9"></div><div><label>Núcleo</label><select id="ic"><option value="1">Aire (μᵣ = 1)</option><option value="2000">Ferrita (μᵣ ≈ 2000)</option><option value="5000">Hierro (μᵣ ≈ 5000)</option></select></div><div><label>Temperatura (°C)</label><input id="it" type="number" value="20"></div></div>
+<button class="b" onclick="integ()">Simular</button><div class="out" id="io"></div></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),U0=4e-7*Math.PI,QE=1.602e-19;
+const f=(x,d=4)=>{if(!isFinite(x))return"—";const a=Math.abs(x);return a!==0&&(a<1e-3||a>=1e6)?x.toExponential(d-1):(+x.toPrecision(d)).toString()};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function val(id,pos){const s=$(id).value;if(s===""||isNaN(+s))return null;const x=+s;return(pos&&x<=0)?null:x}
+function need(o,ids,pos=true){const r=[];for(const i of ids){const v=val(i,pos);if(v===null){o.innerHTML='<span class="err">Revisa los datos: valores numéricos'+(pos?' mayores que cero':'')+'.</span>';return null}r.push(v)}return r}
+const MAT=[["Plata",1.59e-8,3.8e-3,"Conductor"],["Cobre",1.68e-8,3.9e-3,"Conductor"],["Oro",2.44e-8,3.4e-3,"Conductor"],["Aluminio",2.65e-8,3.9e-3,"Conductor"],["Tungsteno",5.6e-8,4.5e-3,"Conductor"],["Hierro",9.7e-8,5e-3,"Conductor"],["Nicrom",1.5e-6,0.4e-3,"Aleación (α bajo)"],["Silicio",10,-0.07,"Semiconductor"],["Vidrio",1e10,0,"Aislante"],["Goma",1e13,0,"Aislante"]];
+const MG=[["Bismuto",-1.7e-4,"Diamagnético"],["Cobre",-9.7e-6,"Diamagnético"],["Agua",-9.0e-6,"Diamagnético"],["Aluminio",2.2e-5,"Paramagnético"],["Oxígeno líquido",3.5e-3,"Paramagnético"],["Ferrita",null,"Ferromagnético",2000],["Hierro",null,"Ferromagnético",5000],["Permalloy",null,"Ferromagnético",1e5]];
+const APS=[["Transformadores","Núcleos blandos (hierro-silicio, ferritas): ciclo estrecho, bajas pérdidas."],["Motores","Imanes duros (NdFeB) y entrehierros con campo casi uniforme."],["Sensores","Materiales magnetorresistivos y de efecto Hall."],["Almacenamiento magnético","Dominios orientados por un cabezal; la remanencia guarda el bit."],["Resonancia magnética","Imán intenso; contraste por pequeñas diferencias de susceptibilidad."],["Electroimanes industriales","Elevación de chatarra; B controlable con la corriente."]];
+// lienzos a doble resolución (W y H son las medidas lógicas) y etiquetas accesibles
+document.querySelectorAll("canvas").forEach(c=>{c.W=c.width;c.H=c.height;c.width*=2;c.height*=2;c.getContext("2d").scale(2,2)});
+document.querySelectorAll("label").forEach(l=>{const e=l.nextElementSibling;if(e&&e.id)l.htmlFor=e.id});
+// nav
+const TABS=["Inicio","1 · Corriente","2 · Resistividad","3 · Magnetismo","Integración"];
+TABS.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("role","tab");b.onclick=()=>show(i);$("nav").appendChild(b)});
+function show(i){TABS.forEach((_,k)=>{$("m"+k).classList.toggle("on",k===i);$("nav").children[k].setAttribute("aria-selected",k===i)});if(i===3){field();tor();hyst()}if(i===2)res();if(i===1)plotOhm()}
+// plotting
+function plot(cv,series,xl,yl){const c=$(cv),g=c.getContext("2d"),W=c.W,H=c.H,l=72,rt=24,tp=32,bt=44;g.clearRect(0,0,W,H);
+const xs=series.flatMap(s=>s.p.map(p=>p[0])),ys=series.flatMap(s=>s.p.map(p=>p[1]));
+let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(0,...ys),y1=Math.max(...ys);if(y1===y0)y1=y0+1;
+const X=x=>l+(x-x0)/(x1-x0)*(W-l-rt),Y=y=>H-bt-(y-y0)/(y1-y0)*(H-tp-bt);
+const tick=(a,b,i)=>{const v=a+(b-a)*i/4;return f(Math.abs(v)<(b-a)*1e-9?0:v,3)};
+g.lineWidth=1;g.strokeStyle=css("--bd");g.fillStyle=css("--mu");g.font="12px system-ui";
+for(let i=0;i<=4;i++){const y=Y(y0+(y1-y0)*i/4);g.beginPath();g.moveTo(l,y);g.lineTo(W-rt,y);g.stroke();
+g.textAlign="right";g.fillText(tick(y0,y1,i),l-8,y+4);g.textAlign="center";g.fillText(tick(x0,x1,i),X(x0+(x1-x0)*i/4),H-bt+18)}
+g.fillText(xl,(l+W-rt)/2,H-8);g.save();g.translate(14,(tp+H-bt)/2);g.rotate(-Math.PI/2);g.fillText(yl,0,0);g.restore();g.textAlign="left";
+series.forEach((s,k)=>{g.strokeStyle=s.c;g.lineWidth=2;g.beginPath();s.p.forEach((p,j)=>j?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();g.fillStyle=s.c;g.fillRect(l+k*150,12,14,4);g.fillText(s.l,l+20+k*150,18)})}
+// M1
+let ph=0;const i1=$("i1");i1.oninput=()=>$("i1v").textContent=i1.value;
+function anim(){const c=$("c1"),g=c.getContext("2d"),W=c.W,H=c.H,I=+i1.value,p=+$("pol").value,v=$("sv").value;g.clearRect(0,0,W,H);
+g.fillStyle=css("--bd");g.fillRect(60,55,W-120,60);g.strokeStyle=css("--mu");g.strokeRect(60,55,W-120,60);
+g.font="bold 14px system-ui";g.textAlign="center";g.fillStyle=css("--tx");g.fillText(p>0?"−":"+",30,90);g.fillText(p>0?"+":"−",W-30,90);
+ph+=I*.6*(1);const dirE=p;const sp=40;
+if(v!=="c"){g.fillStyle=css("--ac");for(let k=-1;k<(W-120)/sp+1;k++){let x=60+((k*sp+ph*dirE)%(W-120)+(W-120))%(W-120);for(let r=0;r<2;r++){g.beginPath();g.arc(x,72+r*26,6,0,7);g.fill()}}
+g.fillStyle="#fff";g.font="bold 10px system-ui"}
+g.textAlign="left";g.fillStyle=css("--a2");if(v!=="e"){const d=-p;for(let k=0;k<(I?5:0);k++){const x=W/2-260+k*130,y=145;g.beginPath();g.moveTo(x,y);g.lineTo(x+60*d,y);g.lineTo(x+48*d,y-7);g.moveTo(x+60*d,y);g.lineTo(x+48*d,y+7);g.strokeStyle=css("--a2");g.lineWidth=2.5;g.stroke()}g.fillText("Corriente convencional (+ → −)",70,30)}
+g.fillStyle=css("--ac");if(v!=="c")g.fillText("Electrones (− → +)",W-230,30);requestAnimationFrame(anim)}
+function ohm(){const o=$("oo"),a=["ov","oi","or"].map(i=>val(i,false)),n=a.filter(x=>x===null).length;if(n!==1){o.innerHTML='<span class="err">Deja exactamente un campo vacío.</span>';return}
+if(a[2]!==null&&a[2]<0){o.innerHTML='<span class="err">R no puede ser negativa.</span>';return}
+if(a[0]===null)o.textContent="V = I·R = "+f(a[1]*a[2])+" V";else if(a[1]===null){if(a[2]===0){o.innerHTML='<span class="err">R no puede ser 0.</span>';return}o.textContent="I = V/R = "+f(a[0]/a[2])+" A"}else{if(a[1]===0){o.innerHTML='<span class="err">I no puede ser 0.</span>';return}o.textContent="R = V/I = "+f(a[0]/a[1])+" Ω"}}
+function pow(){const o=$("po"),r=need(o,["pv","pi","pt"]);if(!r)return;const c=val("pc",false)||0,P=r[0]*r[1],E=P*r[2]/1000;o.innerHTML="P = IV = "+f(P)+" W<br>R = V/I = "+f(r[0]/r[1])+" Ω<br>W = Pt = "+f(P*r[2]*3600)+" J = "+f(E)+" kWh<br>Costo ≈ $"+f(E*c,3)}
+function drift(){const o=$("do"),r=need(o,["di","dn","dd"]);if(!r)return;const A=Math.PI*(r[2]*1e-3/2)**2,v=r[0]/(r[1]*QE*A);o.innerHTML="A = "+f(A)+" m²<br>J = I/A = "+f(r[0]/A)+" A/m²<br>v<sub>d</sub> = I/(nqA) = "+f(v)+" m/s ("+f(v*1000)+" mm/s)"}
+function plotOhm(){const a=[],b=[];for(let k=0;k<=60;k++){const V=k/5;a.push([V,V/10]);b.push([V,.9*Math.pow(V,.6)/Math.pow(12,.6)*1.2])}plot("c1b",[{p:a,c:css("--ac"),l:"Óhmico"},{p:b,c:css("--a2"),l:"Filamento"}],"V (V)","I (A)")}
+let ans=0;function newEx(){const R=[10,22,47,100][Math.random()*4|0],V=[5,9,12,24][Math.random()*4|0],t=[2,5,10][Math.random()*3|0],k=Math.random()*2|0;
+if(k){ans=V*V/R;$("ex").textContent="Un resistor de "+R+" Ω se conecta a "+V+" V. ¿Qué potencia disipa (W)?"}else{ans=V/R;$("ex").textContent="Un resistor de "+R+" Ω se conecta a "+V+" V. ¿Qué corriente circula (A)?"}$("exa").value="";$("exo").textContent=""}
+function chk(){const v=val("exa",false);$("exo").innerHTML=v===null?'<span class="err">Escribe un número.</span>':Math.abs(v-ans)<=Math.abs(ans)*.02?'<span style="color:var(--ok)">¡Correcto! '+f(ans)+'</span>':"No coincide. Revisa V = IR y P = V²/R. Respuesta: "+f(ans)}
+// M2
+const sel=(id)=>{$(id).innerHTML=MAT.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join("")};sel("mat");sel("im");$("mat").value=$("im").value=1;
+const rho=(m,T)=>MAT[m][1]*(1+MAT[m][2]*(T-20));
+function res(){const o=$("ro"),r=need(o,["L","D"]);if(!r)return;const T=val("T",false);if(T===null){o.innerHTML='<span class="err">Temperatura inválida.</span>';return}const m=+$("mat").value,A=Math.PI*(r[1]*1e-3/2)**2,p=rho(m,T);
+if(p<=0){o.innerHTML='<span class="err">Fuera del rango lineal del modelo (ρ ≤ 0).</span>';return}
+o.innerHTML="A = "+f(A)+" m²<br>ρ(T) = "+f(p)+" Ω·m · σ = "+f(1/p)+" S/m<br><b>R = ρL/A = "+f(p*r[0]/A)+" Ω</b> (R a 20 °C: "+f(rho(m,20)*r[0]/A)+" Ω)";
+const mk=k=>{const q=[];for(let t=-50;t<=200;t+=10){const v=rho(k,t)/rho(k,20);if(v>0)q.push([t,v])}return q};
+plot("c2",[{p:mk(m),c:css("--ac"),l:MAT[m][0]},{p:mk(6),c:css("--a2"),l:"Nicrom"},{p:mk(7),c:css("--ok"),l:"Silicio"}],"T (°C)","R / R₂₀")}
+$("tb").innerHTML="<tr><th>Material</th><th>ρ (Ω·m)</th><th>σ (S/m)</th><th>α (1/°C)</th><th>Tipo</th><th>R (L=1 m, A=1 mm²)</th></tr>"+MAT.map(m=>`<tr><td>${m[0]}</td><td>${f(m[1],3)}</td><td>${f(1/m[1],3)}</td><td>${m[2]}</td><td>${m[3]}</td><td>${f(m[1]*1/1e-6,3)} Ω</td></tr>`).join("");
+// M3
+$("nd").oninput=()=>{$("ndv").textContent=$("nd").value;field()};$("fc").onchange=field;
+function field(){const c=$("c3"),g=c.getContext("2d"),W=c.W,H=c.H,n=+$("nd").value,t=$("fc").value,cx=W/2,cy=H/2;g.clearRect(0,0,W,H);g.lineWidth=1.6;g.strokeStyle=css("--ac");
+const arrow=(x,y,a)=>{g.fillStyle=css("--ac");g.beginPath();g.moveTo(x,y);g.lineTo(x-9*Math.cos(a-.4),y-9*Math.sin(a-.4));g.lineTo(x-9*Math.cos(a+.4),y-9*Math.sin(a+.4));g.fill()};
+// traza 2n líneas desde el polo N siguiendo la suma vectorial del campo de ambos polos
+const trace=(nx,ny,sx,sy)=>{for(let k=0;k<2*n;k++){const a=(k+.5)*Math.PI/n;let x=nx+7*Math.cos(a),y=ny+7*Math.sin(a);const q=[[x,y,a]];
+for(let i=0;i<4000&&Math.hypot(x-sx,y-sy)>7&&Math.abs(x-cx)<1500&&Math.abs(y-cy)<1500;i++){const r1=Math.hypot(x-nx,y-ny)**3,r2=Math.hypot(x-sx,y-sy)**3,u=(x-nx)/r1-(x-sx)/r2,v=(y-ny)/r1-(y-sy)/r2,b=Math.atan2(v,u);x+=2*Math.cos(b);y+=2*Math.sin(b);q.push([x,y,b])}
+g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();const m=q[q.length>>1],e=m[0]>0&&m[0]<W&&m[1]>14&&m[1]<H?m:q[Math.min(35,q.length-1)];arrow(e[0],e[1],e[2])}};
+if(t==="bar"){trace(cx+90,cy,cx-90,cy);
+g.fillStyle=css("--a2");g.fillRect(cx,cy-20,105,40);g.fillStyle=css("--mu");g.fillRect(cx-105,cy-20,105,40);g.fillStyle="#fff";g.font="bold 16px system-ui";g.fillText("S",cx-60,cy+6);g.fillText("N",cx+48,cy+6)}
+else if(t==="u"){const y=cy+45;trace(cx-80,y,cx+80,y);g.lineWidth=34;for(const[d,c2]of[[-1,"--a2"],[1,"--mu"]]){g.strokeStyle=css(c2);g.beginPath();g.moveTo(cx+d*80,y+12);g.lineTo(cx+d*80,cy-45);d<0?g.arc(cx,cy-45,80,Math.PI,1.5*Math.PI):g.arc(cx,cy-45,80,0,1.5*Math.PI,true);g.stroke()}
+g.fillStyle="#fff";g.font="bold 16px system-ui";g.fillText("N",cx-86,y+4);g.fillText("S",cx+75,y+4)}
+else{g.strokeStyle=css("--mu");g.lineWidth=2;for(const r of[80,120]){g.beginPath();g.arc(cx,cy,r+20,0,7);g.stroke();if(r===80)break}
+g.beginPath();g.arc(cx,cy,100,0,7);g.stroke();g.beginPath();g.arc(cx,cy,140,0,7);g.stroke();g.strokeStyle=css("--ac");g.lineWidth=1.6;
+for(let k=0;k<n;k++){const r=104+k*(32/n);g.beginPath();g.arc(cx,cy,r,0,7);g.stroke()}for(let k=0;k<6;k++)arrow(cx+Math.cos(k)*122,cy+Math.sin(k)*122,k+Math.PI/2);
+g.fillStyle=css("--mu");g.font="13px system-ui";g.fillText("B confinado en el núcleo; B ≈ 0 fuera",16,26)}}
+function tor(){const o=$("to"),r=need(o,["tn","ti","tr","tm"]);if(!r)return;const B=r=>U0*r[3]*r[0]*r[1]/(2*Math.PI*r[2]/100);const b=B(r);o.innerHTML="B = μ₀μᵣNI/(2πr) = <b>"+f(b)+" T</b> ("+f(b*1000)+" mT)";const p=[];for(let k=0;k<=20;k++){const x=8+k/10;p.push([x,U0*r[3]*r[0]*r[1]/(2*Math.PI*x/100)])}plot("c3b",[{p,c:css("--ac"),l:"B(r)"}],"r (cm)","B (T)")}
+function sus(){const o=$("xo"),x=val("xc",false),h=val("xh",false);if(x===null||h===null||x<=-1){o.innerHTML='<span class="err">Datos inválidos (χₘ > −1).</span>';return}const M=x*h;o.innerHTML="M = χₘH = "+f(M)+" A/m<br>μᵣ = 1 + χₘ = "+f(1+x,8)+"<br>B = μ₀(H + M) = "+f(U0*(h+M),5)+" T<br>"+(x<0?"Diamagnético: repulsión débil.":x<1e-2?"Paramagnético: atracción débil.":"Ferromagnético: fuerte respuesta.")}
+$("mg").innerHTML="<tr><th>Material</th><th>Clase</th><th>χₘ</th><th>μᵣ</th><th>Respuesta</th></tr>"+MG.map(m=>{const mr=m[3]||1+m[1],x=m[1]===null?mr-1:m[1];return`<tr><td>${m[0]}</td><td>${m[2]}</td><td>${f(x,3)}</td><td>${m[3]?"≈ "+f(mr,3):f(mr,8)}</td><td>${x<0?"Repulsión débil":x<.01?"Atracción débil":"Atracción fuerte"}</td></tr>`}).join("");
+$("ap").innerHTML=APS.map(a=>`<div class="card" style="margin:0"><b>${a[0]}</b><br><small>${a[1]}</small></div>`).join("");
+["bs","br","hc"].forEach(i=>$(i).oninput=hyst);$("hf").oninput=$("hv").oninput=hyst;
+function hyst(){let Bs=+$("bs").value,Br=+$("br").value,Hc=+$("hc").value;if(Br>=Bs*.98){Br=Bs*.98;$("br").value=Br}$("bsv").textContent=Bs;$("brv").textContent=(+Br).toFixed(2);$("hcv").textContent=Hc;
+const w=Hc/Math.atanh(Br/Bs),Hm=Hc+3*w,up=[],dn=[];for(let k=-100;k<=100;k++){const h=Hm*k/100;up.push([h,Bs*Math.tanh((h-Hc)/w)]);dn.push([h,Bs*Math.tanh((h+Hc)/w)])}
+let W=0;for(let i=1;i<up.length;i++){W+=(dn[i][0]-dn[i-1][0])*(dn[i][1]+dn[i-1][1])/2;W-=(up[i][0]-up[i-1][0])*(up[i][1]+up[i-1][1])/2}
+plot("c3c",[{p:up,c:css("--ac"),l:"H creciente"},{p:dn,c:css("--a2"),l:"H decreciente"}],"H (A/m)","B (T)");
+const fq=val("hf",true),V=val("hv",true);$("ho").innerHTML="Material "+(Hc<1000?"<b>blando</b> (transformadores)":Hc>1e4?"<b>duro</b>":"<b>intermedio</b>")+" · W<sub>h</sub> ≈ "+f(W)+" J/m³ por ciclo"+(fq&&V?" · P = f·V·W<sub>h</sub> = <b>"+f(fq*V*W)+" W</b>":'<br><span class="err">f y volumen deben ser positivos.</span>')}
+function integ(){const o=$("io"),r=need(o,["id","iN","il","iv","ir"]),T=val("it",false);if(!r)return;if(T===null){o.innerHTML='<span class="err">Temperatura inválida.</span>';return}const m=+$("im").value,p=rho(m,T);if(p<=0){o.innerHTML='<span class="err">Temperatura fuera de rango.</span>';return}
+const A=Math.PI*(r[0]*1e-3/2)**2,L=r[1]*r[2]/100,R=p*L/A,I=r[3]/R,P=I*I*R,mu=+$("ic").value,B=U0*mu*r[1]*I/(2*Math.PI*r[4]/100),J=I/A;
+o.innerHTML="<b>Módulo 2:</b> L = "+f(L)+" m, R = ρL/A = "+f(R)+" Ω<br><b>Módulo 1:</b> I = V/R = "+f(I)+" A · J = "+f(J)+" A/m² · P = "+f(P)+" W"+(J>1e7?' <span class="err">(J muy alta: sobrecalentamiento)</span>':"")+"<br><b>Módulo 3:</b> B = μ₀μᵣNI/(2πr) = <b>"+f(B)+" T</b>"+(mu>1&&B>1.5?" (el núcleo real se saturaría cerca de 1.5 T)":"")}
+newEx();anim();show(0);
+</script></body></html>
